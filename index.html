@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز أبونا أندراوس الصموئيلي للكمبيوتر - مركز الألعاب</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+            height: 100vh;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+
+        header {
+            background-color: #0067a3;
+            color: white;
+            padding: 10px 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: space-between; 
+            height: 70px;
+        }
+        .title-container {
+            flex-grow: 1; 
+            text-align: center; 
+        }
+        .title-container h1 {
+            margin: 0;
+            font-size: 1.8em;
+        }
+        .title-container h2 {
+            margin: 0;
+            font-size: 1.2em;
+            font-weight: normal;
+            color: #e0f2ff;
+        }
+        .logo-container {
+            flex-shrink: 0;
+            width: 100px;
+        }
+        .logo-container img {
+            height: 100px;
+            width: 100px;
+            object-fit: contain;
+        }
+
+        .container {
+            display: flex;
+            height: calc(100vh - 90px);
+        }
+        nav.game-list {
+            width: 340px;
+            background-color: #ffffff;
+            border-left: 1px solid #ddd;
+            box-shadow: -2px 0 5px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            padding: 20px;
+            z-index: 10;
+            flex-shrink: 0; /* Don't let the sidebar shrink */
+        }
+        nav.game-list h2 {
+            margin-top: 0;
+            color: #0067a3;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+        nav.game-list ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .game-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        .game-link {
+            display: block;
+            flex-grow: 1;
+            text-decoration: none;
+            background-color: #f9f9f9;
+            color: #0067a3;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            border: 1px solid #eee;
+            padding: 12px 15px;
+            margin-left: 10px;
+        }
+        .game-link:hover, .game-link:focus {
+            background-color: #e6f0f5;
+            color: #004a75;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .game-title {
+            font-weight: bold;
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .game-description {
+            font-size: 0.9em;
+            color: #555;
+            display: block;
+            line-height: 1.4;
+        }
+        
+        .info-tooltip {
+            flex-shrink: 0;
+        }
+        .info-btn {
+            font-size: 1.2em;
+            cursor: pointer;
+            background-color: #e9eef1;
+            color: #0067a3;
+            border: 1px solid #d4dbe0;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            line-height: 38px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .info-btn.sticky {
+            background-color: #0067a3;
+            color: white;
+            box-shadow: 0 0 8px rgba(0,103,163,0.5);
+        }
+
+        #global-tooltip {
+            visibility: hidden;
+            width: 280px;
+            background-color: #333;
+            color: #fff;
+            text-align: right;
+            border-radius: 6px;
+            padding: 10px;
+            position: fixed;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            transform: translate(-100%, -50%);
+            pointer-events: none;
+        }
+        #global-tooltip.show {
+            visibility: visible;
+            opacity: 1;
+        }
+        #global-tooltip strong {
+            color: #5ab9ea;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        main.game-view {
+            flex-grow: 1;
+            padding: 20px;
+            background-color: #e9eef1;
+            display: flex;
+            position: relative;
+            z-index: 1;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #ffffff;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        /*
+        ==================================================================
+        NEW: MOBILE RESPONSIVE STYLES
+        This will apply on screens 768px or smaller
+        ==================================================================
+        */
+        @media (max-width: 768px) {
+            header {
+                /* Stack logo and title */
+                flex-direction: column;
+                height: auto;
+                padding: 15px;
+            }
+            .logo-container {
+                /* Center the logo on top */
+                order: -1; /* Move it to the top */
+                margin-left: 0;
+                margin-bottom: 10px;
+            }
+            .title-container h1 {
+                font-size: 1.4em; /* Smaller title */
+            }
+            .title-container h2 {
+                font-size: 1.0em; /* Smaller subtitle */
+            }
+            /* Hide the spacer div */
+            header > div[style*="width"] {
+                display: none;
+            }
+
+            .container {
+                /* Stack the list and game */
+                flex-direction: column;
+                height: auto;
+            }
+            nav.game-list {
+                /* Make list full-width */
+                width: 100%;
+                max-height: 40vh; /* Don't let list take all screen */
+                border-left: none;
+                border-bottom: 2px solid #ddd;
+                padding: 10px;
+                box-sizing: border-box; /* Include padding in width */
+            }
+            main.game-view {
+                /* Make game full-width */
+                width: 100%;
+                height: 60vh; /* Give game a fixed height */
+                padding: 10px;
+                box-sizing: border-box;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div style="width: 70px;"></div> 
+
+        <div class="title-container">
+            <h1>مركز أبونا أندراوس الصموئيلي للكمبيوتر</h1>
+            <h2>🎮 مركز الألعاب 🎮</h2>
+        </div>
+
+        <div class="logo-container">
+            <img src="logo.png" alt="Logo">
+        </div>
+    </header>
+
+    <div class="container">
+        <nav class="game-list">
+            <h2>قائمة الألعاب</h2>
+            <ul>
+                <!-- " إلى "").
+                2. غيّر 4 أشياء:
+                    - href="...":         اسم ملف .html الخاص بلعبتك.
+                    - class="game-title": اسم اللعبة (للعرض الدائم).
+                    - class="game-description": وصف قصير جداً (للعرض الدائم).
+                    - .info-tooltip:      أضف 3 attributes:
+                        - data-title="...":       اسم اللعبة للنافذة
+                        - data-goal="...":        الهدف من اللعبة
+                        - data-instructions="...": تعليمات اللعب
+                ==================================================================
+                 -->
+
+                 <li class="game-item">
+                     <a href="welcome.html" target="game_frame" class="game-link">
+                         <span class="game-title">🏠 الصفحة الرئيسية</span>
+                         <span class="game-description">العودة إلى شاشة الترحيب.</span>
+                        </a>
+                        
+                        <div class="info-tooltip"
+                         onmouseenter="showGlobalTooltip(this)" 
+                         onmouseleave="hideGlobalTooltip(this)" 
+                         onclick="toggleGlobalTooltip(this)"
+                         data-title="الصفحة الرئيسية"
+                         data-goal="العودة للشاشة الرئيسية."
+                         data-instructions="اضغط على الزر للعودة.">
+                        <span class="info-btn">ℹ️</span>
+                    </div>
+                </li>
+
+
+                <li class="game-item">
+                    <a href="game_coptic_vowels.html" target="game_frame" class="game-link">
+                        <span class="game-title">لعبة الحروف المتحركه </span>
+                        <span class="game-description">إلتقط السبعة حروف المتحركة.</span>
+                    </a>
+                    
+                    <div class="info-tooltip" 
+                        onmouseenter="showGlobalTooltip(this)" 
+                        onmouseleave="hideGlobalTooltip(this)" 
+                        onclick="toggleGlobalTooltip(this)"
+                        data-title="لعبة اجمع الحروف"
+                        data-goal="مساعدتك على حفظ السبعة حروف المتحركة في اللغة القبطية."
+                        data-instructions="استخدم الأسهم أو اسحب السلة. التقط فقط: Ⲁ Ⲉ Ⲓ Ⲟ Ⲩ Ⲱ Ⲏ. تجنب الحروف الأخرى!">
+                        <span class="info-btn">ℹ️</span>
+                    </div>
+                </li>   
+                <li class="game-item">
+                    <a href="game_paul_chains.html" target="game_frame" class="game-link">
+                        <span class="game-title">لعبة قيود بولس ⛓️</span>
+                        <span class="game-description">الخدمة تحررنا من القيود.</span>
+                    </a>
+                    
+                    <div class="info-tooltip" 
+                        onmouseenter="showGlobalTooltip(this)" 
+                        onmouseleave="hideGlobalTooltip(this)" 
+                        onclick="toggleGlobalTooltip(this)"
+                        data-title="لعبة قيود بولس (فيلبي 1)"
+                        data-goal="هدف اللعبة هو أن نرى كيف أن الخدمة تحررنا من قيودنا، تماماً كما أثمرت خدمة بولس وهو في السجن."
+                        data-instructions="استخدم الأسهم للحركة والمسافة (Space) لإطلاق رسائل الخدمة (📜). كلما خدمت (أصبت القلوب ❤️)، ستتسع قيودك تدريجياً حتى تتحرر منها تماماً!">
+                        <span class="info-btn">ℹ️</span>
+                    </div>
+                </li>
+                
+                </ul>
+        </nav>
+        <main class="game-view">
+            <iframe name="game_frame" src="welcome.html">
+                Your browser does not support iframes.
+            </iframe>
+        </main>
+    </div>
+
+    <div id="global-tooltip"></div>
+
+    <script>
+        const globalTooltip = document.getElementById('global-tooltip');
+        let stickyElement = null;
+
+        function showGlobalTooltip(element) {
+            if (stickyElement && stickyElement !== element) {
+                return;
+            }
+
+            const title = element.getAttribute('data-title');
+            const goal = element.getAttribute('data-goal');
+            const instructions = element.getAttribute('data-instructions');
+            globalTooltip.innerHTML = `<strong>${title}</strong><br><strong>الهدف:</strong> ${goal}<br><strong>التعليمات:</strong> ${instructions}`;
+
+            // Check if we are on a mobile device
+            const isMobile = window.innerWidth <= 768;
+            const rect = element.getBoundingClientRect();
+
+            if (isMobile) {
+                // Mobile: Center tooltip below the button
+                globalTooltip.style.width = '90vw';
+                globalTooltip.style.maxWidth = '300px';
+                globalTooltip.style.top = `${rect.bottom}px`;
+                globalTooltip.style.left = '50vw';
+                globalTooltip.style.transform = 'translate(-50%, 10px)';
+            } else {
+                // Desktop: Position to the left of the button
+                globalTooltip.style.width = '280px';
+                globalTooltip.style.maxWidth = 'none';
+                globalTooltip.style.top = `${rect.top + (rect.height / 2)}px`;
+                globalTooltip.style.left = `${rect.left - 15}px`;
+                globalTooltip.style.transform = 'translate(-100%, -50%)';
+            }
+
+            globalTooltip.classList.add('show');
+        }
+
+        function hideGlobalTooltip(element) {
+            if (stickyElement !== element) {
+                globalTooltip.classList.remove('show');
+            }
+        }
+
+        function toggleGlobalTooltip(element) {
+            const infoBtn = element.querySelector('.info-btn');
+            
+            if (stickyElement === element) {
+                stickyElement = null;
+                infoBtn.classList.remove('sticky');
+                globalTooltip.classList.remove('show');
+            } else {
+                if (stickyElement) {
+                    stickyElement.querySelector('.info-btn').classList.remove('sticky');
+                }
+                stickyElement = element;
+                infoBtn.classList.add('sticky');
+                showGlobalTooltip(element); // Re-run to position it correctly
+            }
+        }
+    </script>
+</body>
+</html>
